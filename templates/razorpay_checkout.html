@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Checkout - CampusLoop</title>
+    <link rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <style>
+        .checkout-wrap { max-width: 560px; margin: 55px auto; padding: 24px; }
+        .checkout-card { background: #fff; border-radius: 14px; padding: 30px;
+                         box-shadow: 0 5px 22px rgba(0,0,0,.09); }
+        .checkout-card h1 { color: #197596; margin-top: 0; }
+        .checkout-row { display:flex; justify-content:space-between; gap:15px;
+                        padding:12px 0; border-bottom:1px solid #eee; }
+        .checkout-total { font-size:1.15rem; font-weight:700; color:#197596; }
+        .pay-btn { width:100%; margin-top:24px; padding:14px; border:0; border-radius:8px;
+                   background:#197596; color:white; font-size:16px; font-weight:700; cursor:pointer; }
+        .cancel-link { display:block; text-align:center; margin-top:16px; color:#555; }
+        .test-note { background:#eaf7fa; padding:12px; border-radius:8px; color:#24505b;
+                     font-size:14px; margin-top:18px; }
+    </style>
+</head>
+<body>
+<div class="checkout-wrap">
+    <div class="checkout-card">
+        <h1>CampusLoop Checkout</h1>
+        <p>Review your order before proceeding to Razorpay.</p>
+
+        <div class="checkout-row">
+            <span>Product</span><strong>{{ product.product_name }}</strong>
+        </div>
+        <div class="checkout-row">
+            <span>Product price</span><strong>₹{{ "%.2f"|format(product.price|float) }}</strong>
+        </div>
+        <div class="checkout-row">
+            <span>Buyer platform fee (3%)</span>
+            <strong>₹{{ "%.2f"|format((amount_rupees - product.price)|float) }}</strong>
+        </div>
+        <div class="checkout-row checkout-total">
+            <span>Total payable</span><span>₹{{ "%.2f"|format(amount_rupees|float) }}</span>
+        </div>
+
+        <button class="pay-btn" id="pay-button">Pay ₹{{ "%.2f"|format(amount_rupees|float) }}</button>
+        <a class="cancel-link" href="{{ url_for('payment_cancel') }}">Cancel and return to products</a>
+
+        <div class="test-note">
+            <strong>Test Mode:</strong> This is a simulated payment. No real money will be deducted.
+            Use Razorpay's test payment details in the checkout window.
+        </div>
+    </div>
+</div>
+
+<script>
+const options = {
+    key: {{ key_id|tojson }},
+    amount: {{ amount|int }},
+    currency: "INR",
+    name: "CampusLoop",
+    description: {{ ("Purchase: " ~ product.product_name)|tojson }},
+    order_id: {{ order_id|tojson }},
+    handler: function (response) {
+        const form = document.createElement("form");
+        form.method = "POST";
+        form.action = {{ url_for('verify_payment')|tojson }};
+
+        ["razorpay_payment_id", "razorpay_order_id", "razorpay_signature"].forEach(function (field) {
+            const input = document.createElement("input");
+            input.type = "hidden";
+            input.name = field;
+            input.value = response[field];
+            form.appendChild(input);
+        });
+
+        document.body.appendChild(form);
+        form.submit();
+    },
+    theme: { color: "#197596" },
+    modal: {
+        ondismiss: function () {
+            window.location.href = {{ url_for('payment_cancel')|tojson }};
+        }
+    }
+};
+
+const checkout = new Razorpay(options);
+document.getElementById("pay-button").addEventListener("click", function (event) {
+    event.preventDefault();
+    checkout.open();
+});
+</script>
+</body>
+</html>

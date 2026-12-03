@@ -1,0 +1,50 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>CampusLoop - Student Marketplace</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+<div class="container">
+
+    <div class="home-hero">
+        <h1>CampusLoop.</h1>
+
+        <p>
+            Your campus. Your marketplace.<br>
+            Buy, sell and exchange pre-owned student essentials.
+        </p>
+
+        {% if session.get('username') %}
+
+            <h3 style="color:white;">
+                Welcome, {{ session.get('username') }}!
+            </h3>
+
+            <a class="btn" href="{{ url_for('home') }}">
+                Browse Products
+            </a>
+
+            <a class="btn" href="{{ url_for('logout') }}">
+                Logout
+            </a>
+
+        {% else %}
+
+            <a class="btn" href="{{ url_for('register') }}">
+                Create Account
+            </a>
+
+            <a class="btn" href="{{ url_for('login') }}">
+                Login
+            </a>
+
+        {% endif %}
+    </div>
+
+</div>
+</body>
+</html>

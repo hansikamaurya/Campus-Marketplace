@@ -1,0 +1,40 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>CampusLoop - Home</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+<div class="container">
+
+    <div class="home-hero">
+        <h1>CampusLoop.</h1>
+
+        <p>
+            Welcome, {{ username }}!<br>
+            Your campus. Your marketplace.
+        </p>
+
+        <a class="btn" href="{{ url_for('products') }}">
+            Browse Products
+        </a>
+
+        <a class="btn" href="{{ url_for('add_product') }}">
+            Sell an Item
+        </a>
+
+        <a class="btn" href="{{ url_for('my_listings') }}">
+            My Listings
+        </a>
+
+        <a class="btn" href="{{ url_for('logout') }}">
+            Logout
+        </a>
+    </div>
+
+</div>
+</body>
+</html>

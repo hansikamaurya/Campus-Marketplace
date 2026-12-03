@@ -1,0 +1,354 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Purchase Confirmation - CampusLoop</title>
+
+    <link rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .bill-page {
+            max-width: 750px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .bill-card {
+            background: white;
+            padding: 35px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.10);
+        }
+
+        .bill-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .bill-header h1 {
+            color: #245c43;
+            margin-bottom: 10px;
+        }
+
+        .success-icon {
+            font-size: 45px;
+            color: #278653;
+            margin-bottom: 10px;
+        }
+
+        .bill-section {
+            margin-top: 25px;
+        }
+
+        .bill-section h2 {
+            color: #245c43;
+            font-size: 21px;
+            border-bottom: 2px solid #dce9df;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+        }
+
+        .bill-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            padding: 10px 0;
+            border-bottom: 1px solid #eeeeee;
+            font-size: 16px;
+        }
+
+        .bill-row span {
+            color: #555;
+        }
+
+        .bill-row b {
+            color: #222;
+            text-align: right;
+        }
+
+        .bill-total {
+            background: #edf6ef;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 12px;
+        }
+
+        .bill-total .bill-row {
+            border: none;
+        }
+
+        .bill-total .bill-row b {
+            color: #245c43;
+        }
+
+        .collection-box {
+            background: #f4f8f5;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 25px;
+        }
+
+        .collection-box p {
+            color: #555;
+            line-height: 1.6;
+        }
+
+        .email-buttons {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 18px;
+        }
+
+        .email-btn {
+            display: inline-block;
+            padding: 11px 20px;
+            background: #245c43;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .email-btn:hover {
+            background: #17432f;
+        }
+
+        .email-warning {
+            background: #fff4df;
+            color: #815b16;
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 18px;
+        }
+
+        .email-success {
+            background: #e7f5eb;
+            color: #24683b;
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 18px;
+        }
+
+        .home-btn {
+            display: inline-block;
+            margin-top: 25px;
+            padding: 12px 25px;
+            background: #245c43;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+
+        .home-btn:hover {
+            background: #17432f;
+        }
+
+        @media (max-width: 600px) {
+            .bill-card {
+                padding: 20px;
+            }
+
+            .bill-row {
+                font-size: 14px;
+            }
+
+            .email-buttons {
+                flex-direction: column;
+            }
+
+            .email-btn {
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="bill-page">
+
+    <div class="bill-card">
+
+        <div class="bill-header">
+
+            <div class="success-icon">✓</div>
+
+            <h1>Payment Successful!</h1>
+
+            <p>Your Razorpay payment has been verified and your purchase has been recorded.</p>
+
+        </div>
+
+
+        <!-- TRANSACTION DETAILS -->
+
+        <div class="bill-section">
+
+            <h2>Transaction Details</h2>
+
+            <div class="bill-row">
+                <span>Transaction ID</span>
+                <b>{{ bill.transaction_id }}</b>
+            </div>
+
+            <div class="bill-row">
+                <span>Product</span>
+                <b>{{ bill.product_name }}</b>
+            </div>
+
+            <div class="bill-row">
+                <span>Razorpay Order ID</span>
+                <b>{{ bill.razorpay_order_id }}</b>
+            </div>
+
+            <div class="bill-row">
+                <span>Razorpay Payment ID</span>
+                <b>{{ bill.razorpay_payment_id }}</b>
+            </div>
+
+            <div class="bill-row">
+                <span>Payment Status</span>
+                <b>{{ bill.payment_status }}</b>
+            </div>
+
+        </div>
+
+
+        <!-- PAYMENT BREAKDOWN -->
+
+        <div class="bill-section">
+
+            <h2>Payment Breakdown</h2>
+
+            <div class="bill-row">
+                <span>Product Price</span>
+                <b>₹{{ bill.total }}</b>
+            </div>
+
+            <div class="bill-row">
+                <span>Buyer Platform Fee (3%)</span>
+                <b>₹{{ bill.buyer_fee }}</b>
+            </div>
+
+            <div class="bill-row">
+                <span>Seller Platform Fee (3%)</span>
+                <b>₹{{ bill.seller_fee }}</b>
+            </div>
+
+            <div class="bill-total">
+
+                <div class="bill-row">
+                    <span>Buyer Pays</span>
+                    <b>₹{{ bill.buyer_total }}</b>
+                </div>
+
+                <div class="bill-row">
+                    <span>Seller Receives</span>
+                    <b>₹{{ bill.seller_amount }}</b>
+                </div>
+
+                <div class="bill-row">
+                    <span>Total Platform Earnings</span>
+                    <b>₹{{ bill.commission }}</b>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- CONTACT DETAILS -->
+
+        <div class="bill-section">
+
+            <h2>Contact Details</h2>
+
+            <div class="bill-row">
+                <span>Buyer</span>
+                <b>{{ bill.buyer }}</b>
+            </div>
+
+            <div class="bill-row">
+                <span>Buyer Email</span>
+                <b>{{ bill.buyer_email }}</b>
+            </div>
+
+            <div class="bill-row">
+                <span>Seller</span>
+                <b>{{ bill.seller }}</b>
+            </div>
+
+            <div class="bill-row">
+                <span>Seller Email</span>
+                <b>{{ bill.seller_email }}</b>
+            </div>
+
+        </div>
+
+
+        <!-- PRODUCT COLLECTION -->
+
+        <div class="collection-box">
+
+            <h2>Arrange Product Collection</h2>
+
+            <p>
+                Contact the seller to arrange a convenient time
+                and location for collecting your product.
+            </p>
+
+            <div class="email-buttons">
+
+                <a class="email-btn"
+                   href="https://mail.google.com/mail/?view=cm&fs=1&to={{ bill.seller_email|urlencode }}&su=Product%20Collection"
+                   target="_blank">
+                    Email Seller
+                </a>
+
+                <a class="email-btn"
+                   href="https://mail.google.com/mail/?view=cm&fs=1&to={{ bill.buyer_email|urlencode }}&su=Product%20Handover"
+                   target="_blank">
+                    Email Buyer
+                </a>
+
+            </div>
+
+            {% if bill.emails_sent %}
+
+                <div class="email-success">
+                    Email notifications sent successfully!
+                </div>
+
+            {% else %}
+
+                <div class="email-warning">
+                    Automatic email notification could not be sent.
+                    Please use the email links above.
+                </div>
+
+            {% endif %}
+
+        </div>
+
+
+        <div style="text-align: center;">
+
+            <a href="{{ url_for('home') }}" class="home-btn">
+                Back to Home
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

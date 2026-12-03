@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Continuing purchase - Campus Loop</title>
+</head>
+<body>
+    <p>Login successful. Taking you to your purchase...</p>
+    <form id="resume-purchase" method="POST"
+          action="{{ url_for('purchase', product_id=product_id) }}">
+        <button type="submit">Continue to purchase</button>
+    </form>
+    <script>
+        document.getElementById("resume-purchase").submit();
+    </script>
+</body>
+</html>

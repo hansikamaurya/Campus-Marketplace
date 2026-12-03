@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html><head><title>Register</title><link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"></head>
+<body><div class="panel" style="max-width:420px;margin:auto">
+<h1>Create account</h1>
+{% with messages = get_flashed_messages() %}{% for message in messages %}<p class="flash">{{ message }}</p>{% endfor %}{% endwith %}
+<form method="POST">
+<label>Username</label><br><input name="username" required><br>
+<label>Email</label><br><input type="email" name="email" required><br>
+<button type="submit">Register</button>
+</form><a href="{{ url_for('login') }}">Already registered? Login</a>
+</div></body></html>

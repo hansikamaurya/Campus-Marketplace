@@ -1,0 +1,95 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Listings - Campus Marketplace</title>
+
+    <link rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>My Listings</h1>
+
+        <a href="{{ url_for('products') }}">Back to Products</a>
+
+        {% if listings %}
+
+            {% for product in listings %}
+
+                <div class="product-card">
+
+                    <h2>{{ product.product_name }}</h2>
+
+                    {% if product.image_filename %}
+                        <img
+                            src="{{ url_for('static', filename='uploads/' + product.image_filename) }}"
+                            alt="{{ product.product_name }}"
+                            width="200">
+                    {% endif %}
+
+                    <p>{{ product.description }}</p>
+
+                    <p>Category: {{ product.category }}</p>
+
+                    <p>Price: ₹{{ product.price }}</p>
+
+                    <p>Condition: {{ product.condition_label }}</p>
+
+                    <p>Status: {{ product.status }}</p>
+
+                    {% if product.status != 'sold' %}
+
+                        <form
+                            action="{{ url_for('listing_status', product_id=product.id) }}"
+                            method="POST">
+
+                            <select name="status">
+
+                                <option value="available"
+                                    {% if product.status == 'available' %}selected{% endif %}>
+                                    Available
+                                </option>
+
+                                <option value="unavailable"
+                                    {% if product.status == 'unavailable' %}selected{% endif %}>
+                                    Unavailable
+                                </option>
+
+                            </select>
+
+                            <button type="submit">
+                                Update Status
+                            </button>
+
+                        </form>
+
+                    {% else %}
+
+                        <p>This product has been sold.</p>
+
+                    {% endif %}
+
+                </div>
+
+                <hr>
+
+            {% endfor %}
+
+        {% else %}
+
+            <p>You haven't listed any products yet.</p>
+
+            <a href="{{ url_for('add_product') }}">
+                Add a Product
+            </a>
+
+        {% endif %}
+
+    </div>
+
+</body>
+</html>
